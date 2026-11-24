@@ -214,19 +214,23 @@ main:not(:has(.theme:target)) .theme:first-of-type {
 }
 
 /* ---------- Page « A propos » sur fond bleu ---------- */
-.a-propos {
+/* La section garde un fond blanc : seul le bandeau est bleu */
+.theme.a-propos { padding: 0 0 96px; }
+
+.bandeau-a-propos {
   background: var(--bleu);
   color: #fff;
-  min-height: 70vh;
+  padding: 56px 0 72px;
 }
 
-.a-propos a { color: #fff; }
+.bandeau-a-propos a { color: #fff; }
 
+/* Contact à gauche, texte à droite */
 .colonnes-a-propos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-  gap: 48px 80px;
-  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 80px;
+  align-items: start;
 }
 
 .carte-visite {
@@ -253,12 +257,39 @@ main:not(:has(.theme:target)) .theme:first-of-type {
 .lien-cv { margin-top: 10px !important; }
 .lien-cv a { text-decoration: underline !important; text-underline-offset: 4px; }
 
+.texte-a-propos { padding-top: 12px; }
 .texte-a-propos p {
   font-size: var(--taille-lecture);
   line-height: 1.7;
   max-width: var(--largeur-texte);
   margin: 0 0 1.1em;
 }
+
+.inspirations { margin-top: 56px; }
+.inspirations h3 {
+  font-size: calc(var(--taille-titre-page) * .55);
+  font-weight: 500;
+  font-style: italic;
+  margin: 0 0 18px;
+}
+.inspirations ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.inspirations li {
+  font-size: var(--taille-lecture);
+  padding: 6px 16px;
+  border: 1px solid var(--bleu);
+  border-radius: 999px;
+}
+.inspirations cite { font-style: italic; }
+.inspirations .genre { font-size: var(--taille-meta); color: var(--tag); margin-left: 4px; }
+.inspirations a { text-decoration: none; }
+.inspirations a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Bulles de thématiques */
 .thematiques {
@@ -345,8 +376,8 @@ main:not(:has(.theme:target)) .theme:first-of-type {
 }
 
 .projets.une {
-  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
-  gap: 48px 48px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 48px 40px;
   margin-bottom: 88px;
 }
 
@@ -357,19 +388,19 @@ main:not(:has(.theme:target)) .theme:first-of-type {
 }
 
 .carte-image {
-  aspect-ratio: 4 / 3;            /* même cadre pour toutes les cartes */
-  display: flex;
-  align-items: flex-end;          /* les images se posent sur une même ligne de base */
-  justify-content: flex-start;
+  aspect-ratio: 4 / 3;            /* même format pour toutes les vignettes */
+  overflow: hidden;
   margin-bottom: 18px;
+  background: var(--ligne);
 }
 
-.carte.grande .carte-image { aspect-ratio: 16 / 10; }
+.carte.grande .carte-image { aspect-ratio: 4 / 3; }
 
 .carte-image img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;            /* l'image entière, sans recadrage */
+  width: 100%;
+  height: 100%;
+  object-fit: cover;              /* l'image remplit le cadre, recadrée au centre */
+  object-position: center;
   transition: opacity .2s;
 }
 
@@ -481,17 +512,24 @@ main:not(:has(.theme:target)) .theme:first-of-type {
 .detail-texte .collab { font-size: var(--taille-meta); font-style: italic; color: var(--bleu-doux); margin-top: 28px; }
 .detail-texte .lien { font-weight: 500; text-underline-offset: 4px; }
 
-/* Images d'un projet : deux par ligne. Avec un nombre impair d'images,
-   la première prend toute la largeur. */
+/* Images d'un projet : deux par ligne, toutes à la même taille.
+   Seule une carte interactive prend toute la largeur. */
 .detail-images {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px 24px;
   align-items: start;
 }
-.detail-images figure:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+
 .detail-images img { width: auto; max-width: 100%; }   /* jamais agrandie, pour rester nette */
 .detail-images figure { margin: 0; }
+.detail-images .carte-interactive { grid-column: 1 / -1; }
+.carte-interactive iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--ligne);
+}
 .detail-images figcaption {
   font-size: var(--taille-meta);
   color: var(--bleu-doux);

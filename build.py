@@ -43,6 +43,7 @@ COLONNES = {
     "categorie":     ["categorie", "categories", "onglet"],
     "images":        ["images", "image"],
     "legendes":      ["legendes", "legende", "legendes des images"],
+    "carte":         ["carte interactive", "carte en ligne", "iframe"],
     "lien":          ["lien", "url"],
     "texte_lien":    ["texte du lien"],
     "brouillon":     ["brouillon", "masquer"],
@@ -443,13 +444,22 @@ def page_projet(p, pages):
     # Colonne « Légendes » : une ligne par image, dans le même ordre que la colonne Images
     legendes = p.get("legendes", "").replace("\r", "").split("\n")
     figures = []
+    # Avec une carte interactive, la première image ne sert que de vignette sur la carte du projet
+    debut = 1 if p.get("carte") else 0
     for n, i in enumerate(images_de(p)):
+        if n < debut:
+            continue
         legende = legendes[n].strip() if n < len(legendes) else ""
         alt = texte(legende or p["titre"])
         fig = f'<a href="{texte(i)}" target="_blank"><img src="{texte(i)}" alt="{alt}" loading="lazy"></a>'
         if legende:
             fig += f"<figcaption>{texte(legende)}</figcaption>"
         figures.append(f"        <figure>{fig}</figure>")
+    if p.get("carte"):
+        # Carte interactive (colonne « Carte interactive ») : affichée en premier, à droite
+        url = texte(p["carte"])
+        figures.insert(0, f'        <figure class="carte-interactive"><iframe src="{url}" title="Carte interactive : {texte(p["titre"])}" loading="lazy"></iframe>'
+                          f'<figcaption><a href="{url}" target="_blank">Ouvrir la carte en plein écran</a></figcaption></figure>')
     images = "\n".join(figures)
     st = sous_titre(p)
     return f"""<section class="theme page-projet" id="{ancre(p)}">
@@ -469,6 +479,34 @@ def page_projet(p, pages):
     </div>
   </div>
 </section>"""
+
+
+def bloc_inspirations(ap):
+    """Rubrique « Mes inspirations » : une liste de noms, avec un lien facultatif."""
+    elements = ap.get("inspirations", [])
+    if not elements:
+        return ""
+    lignes = []
+    for e in elements:
+        if isinstance(e, dict):
+            nom, lien, genre = e.get("nom", ""), e.get("lien", ""), e.get("type", "")
+            auteur = e.get("auteur", "")
+        else:
+            nom, lien, genre, auteur = str(e), "", "", ""
+        if not nom.strip():
+            continue
+        # Un titre d'ouvrage s'écrit en italique
+        nom_html = f"<cite>{texte(nom)}</cite>" if simplifier(genre) in ("ouvrage", "livre") else texte(nom)
+        contenu = (f'<a href="{texte(lien)}" target="_blank">{nom_html}</a>' if lien else nom_html)
+        if auteur:
+            contenu += f', {texte(auteur)}'
+        if genre:
+            contenu += f' <span class="genre">{texte(genre)}</span>'
+
+        lignes.append(f"          <li>{contenu}</li>")
+    titre = texte(ap.get("titre_inspirations", "Mes inspirations"))
+    return (f'      <div class="inspirations">\n        <h3>{titre}</h3>\n        <ul>\n'
+            + "\n".join(lignes) + "\n        </ul>\n      </div>")
 
 
 def section_a_propos(ap):
@@ -495,20 +533,25 @@ def section_a_propos(ap):
         photo = f'<img class="photo" src="{src}" alt="{texte(NOM)}">'
 
     return f"""<section class="theme a-propos" id="a-propos">
-  <div class="conteneur colonnes-a-propos">
-    <div>
-      <h2>{texte(ap.get('titre', ap.get('onglet', 'A propos')))}</h2>
-      <div class="carte-visite">
-        {photo}
-        <div class="contact">
-          {(chr(10) + '          ').join(contact)}
+  <div class="bandeau-a-propos">
+    <div class="conteneur colonnes-a-propos">
+      <div class="colonne-contact">
+        <h2>{texte(ap.get('titre', ap.get('onglet', 'A propos')))}</h2>
+        <div class="carte-visite">
+          {photo}
+          <div class="contact">
+            {(chr(10) + '            ').join(contact)}
+          </div>
         </div>
+{bulles_thematiques(ap.get('thematiques', []))}
       </div>
       <div class="texte-a-propos">
 {paragraphes(ap.get('texte', ''))}
       </div>
     </div>
-{bulles_thematiques(ap.get('thematiques', []))}
+  </div>
+  <div class="conteneur">
+{bloc_inspirations(ap)}
   </div>
 </section>"""
 
